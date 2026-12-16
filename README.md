@@ -225,7 +225,7 @@ The header follows each item's `Text`, `IconImageSource` (including `FontImageSo
 | | iOS / Mac Catalyst | Android | Windows |
 |---|---|---|---|
 | `Order="Primary"` / `Default` | Trailing `UIBarButtonItem`: icon, else text | Toolbar action: icon, else text; moves into the overflow menu when it does not fit | Header button: icon, else text |
-| `Order="Secondary"` | `ellipsis.circle` button with a `UIMenu`; items show their icon | The toolbar's overflow menu (⋮), text only | `…` button with a `MenuFlyout`; items show their icon |
+| `Order="Secondary"` | `ellipsis` button with a `UIMenu`; items show their icon | The toolbar's overflow menu (⋮), text only | `…` button with a `MenuFlyout`; items show their icon |
 | Leading | Close (X) at the root with `ShowNativeCloseButton`; back chevron and edge swipe on pushed views | Close at the root; back arrow on pushed views | Close at the root; back button on pushed views |
 
 Icons take the header's color (like template images on iOS) unless a `FontImageSource` sets its own `Color`. Set `ShowOverflowIcons="False"` on the sheet for text-only overflow menus everywhere.
