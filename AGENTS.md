@@ -124,6 +124,7 @@ await ((NativeSheet)Parent).PopAsync();
 | `IsDismissible` | `false`: swipe down, tap outside and back at the root do nothing; only the close button or `IsOpen = false` close the sheet. |
 | `PassThroughInteraction` | The page below stays interactive at every detent except `Large`. |
 | `ShowGrabber`, `IsDraggable` (Android only), `CornerRadius` (-1 = OS default), `BackgroundColor`, `ShowOverflowIcons` (default `true`) | Appearance. |
+| `PrimaryActionBackgroundColor`, `PrimaryActionTextColor` | Colours of the primary action (root only). The background needs a coloured button: Windows and iOS/Mac Catalyst 26+ (older iOS and Android show plain text). The text colour applies on iOS, Mac Catalyst and Windows, not Android. `null` = OS default. Hover, pressed and disabled states are derived from the colours like the platform's own coloured buttons. |
 | `Opened`, `Dismissed`, `DetentChanged` | Lifecycle. `IsOpen` is already `false` in `Dismissed`. |
 | `DismissAttempted` | `CancelEventArgs`; `Cancel` starts as `!IsDismissible`. Set `Cancel = true` to keep a dismissible sheet open. |
 | `InvalidateDetents()` | Re-measure `FitContent` after size changes deep inside the content (changes of the root view are picked up automatically). |

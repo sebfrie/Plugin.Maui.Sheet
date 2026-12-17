@@ -74,6 +74,8 @@ public class NativeSheetTests
 		Assert.True(sheet.IsPrimaryActionEnabled);
 		Assert.True(sheet.IsDraggable);
 		Assert.True(sheet.ShowOverflowIcons);
+		Assert.Null(sheet.PrimaryActionBackgroundColor);
+		Assert.Null(sheet.PrimaryActionTextColor);
 		Assert.Equal(-1, sheet.CornerRadius);
 		Assert.Equal([SheetDetent.Medium, SheetDetent.Large], sheet.Detents);
 		Assert.True(sheet.HeaderAt(0).IsEmpty);
@@ -318,6 +320,22 @@ public class SheetNavigationTests
 
 		NativeSheet.SetTitle(root, "Root");
 		Assert.Equal("Root", sheet.HeaderAt(0).Title);
+	}
+
+	[Fact]
+	public async Task PrimaryActionColors_AreOnlyForTheRootHeader()
+	{
+		var sheet = new NativeSheet
+		{
+			Content = new Label(),
+			PrimaryActionText = "Save",
+			PrimaryActionBackgroundColor = Colors.Green,
+			PrimaryActionTextColor = Colors.Yellow,
+		};
+		await sheet.PushAsync(new Label());
+
+		Assert.Equal((Colors.Green, Colors.Yellow), (sheet.HeaderAt(0).PrimaryActionBackgroundColor, sheet.HeaderAt(0).PrimaryActionTextColor));
+		Assert.Equal((null, null), (sheet.HeaderAt(1).PrimaryActionBackgroundColor, sheet.HeaderAt(1).PrimaryActionTextColor));
 	}
 
 	[Fact]

@@ -41,6 +41,8 @@ public partial class NativeSheetHandler : ViewHandler<NativeSheet, PlatformView>
 		[nameof(NativeSheet.ShowNativeCloseButton)] = (h, _) => h.UpdateHeader(),
 		[nameof(NativeSheet.ShowOverflowIcons)] = (h, _) => h.UpdateHeader(),
 		[nameof(NativeSheet.IsPrimaryActionEnabled)] = (h, _) => h.UpdateHeader(),
+		[nameof(NativeSheet.PrimaryActionBackgroundColor)] = (h, _) => h.UpdateHeader(),
+		[nameof(NativeSheet.PrimaryActionTextColor)] = (h, _) => h.UpdateHeader(),
 		[nameof(NativeSheet.IsOpen)] = MapIsOpen,
 	};
 

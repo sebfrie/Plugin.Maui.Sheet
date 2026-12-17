@@ -116,6 +116,8 @@ xmlns:sheet="clr-namespace:Plugin.Maui.Sheet;assembly=Plugin.Maui.Sheet"
 | `SelectedDetent` | `null` | TwoWay. The detent the sheet rests at (`null` = smallest); set it to animate. |
 | `Title`, `Subtitle` | | Native header texts. The header hides when it has nothing to show. Also attached properties for [each view of the navigation stack](#header-per-view). |
 | `PrimaryActionText`, `PrimaryActionCommand`, `PrimaryActionCommandParameter`, `IsPrimaryActionEnabled` | | Trailing confirm action (iOS *Done* style). |
+| `PrimaryActionBackgroundColor` | `null` | Background of the primary action's button; `null` keeps the OS default. Only where the platform draws a coloured button: Windows and iOS/Mac Catalyst 26+ (older iOS and Android show plain text). Hover and pressed states follow the colour like the platform's own coloured buttons (Windows: 90% / 80% fill; iOS 26: the tinted glass). |
+| `PrimaryActionTextColor` | `null` | Text colour of the primary action; `null` keeps the OS default. iOS, Mac Catalyst and Windows (Android keeps its toolbar text colour). Pressed and disabled states fade it like the platform does. |
 | `SecondaryActionText`, `SecondaryActionCommand`, `SecondaryActionCommandParameter` | | Leading cancel action. |
 | `ShowNativeCloseButton` | `false` | Native close (X) button at the leading edge. Always closes the sheet. |
 | `ShowOverflowIcons` | `true` | Shows the icons of `Secondary` [toolbar items](#header-per-view) in the overflow menu (iOS, Mac Catalyst, Windows; Material overflow menus on Android have none). |

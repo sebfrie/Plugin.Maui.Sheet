@@ -139,6 +139,8 @@ public partial class NativeSheet
 			SecondaryActionText: root ? SecondaryActionText : null,
 			PrimaryActionText: root ? PrimaryActionText : null,
 			IsPrimaryActionEnabled,
+			root ? PrimaryActionBackgroundColor : null,
+			root ? PrimaryActionTextColor : null,
 			items.Where(i => i.Order != ToolbarItemOrder.Secondary).ToArray(),
 			items.Where(i => i.Order == ToolbarItemOrder.Secondary).ToArray());
 	}
@@ -239,6 +241,8 @@ internal sealed record SheetHeader(
 	string? SecondaryActionText,
 	string? PrimaryActionText,
 	bool IsPrimaryActionEnabled,
+	Color? PrimaryActionBackgroundColor,
+	Color? PrimaryActionTextColor,
 	IReadOnlyList<ToolbarItem> Items,
 	IReadOnlyList<ToolbarItem> OverflowItems)
 {

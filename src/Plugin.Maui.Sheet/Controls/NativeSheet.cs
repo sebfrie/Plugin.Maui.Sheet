@@ -76,6 +76,14 @@ public partial class NativeSheet : View
 	public static readonly BindableProperty IsPrimaryActionEnabledProperty =
 		BindableProperty.Create(nameof(IsPrimaryActionEnabled), typeof(bool), typeof(NativeSheet), true);
 
+	/// <summary>Bindable property for <see cref="PrimaryActionBackgroundColor"/>.</summary>
+	public static readonly BindableProperty PrimaryActionBackgroundColorProperty =
+		BindableProperty.Create(nameof(PrimaryActionBackgroundColor), typeof(Color), typeof(NativeSheet), null);
+
+	/// <summary>Bindable property for <see cref="PrimaryActionTextColor"/>.</summary>
+	public static readonly BindableProperty PrimaryActionTextColorProperty =
+		BindableProperty.Create(nameof(PrimaryActionTextColor), typeof(Color), typeof(NativeSheet), null);
+
 	/// <summary>Bindable property for <see cref="SecondaryActionText"/>.</summary>
 	public static readonly BindableProperty SecondaryActionTextProperty =
 		BindableProperty.Create(nameof(SecondaryActionText), typeof(string), typeof(NativeSheet), null);
@@ -238,6 +246,29 @@ public partial class NativeSheet : View
 	{
 		get => (bool)GetValue(IsPrimaryActionEnabledProperty);
 		set => SetValue(IsPrimaryActionEnabledProperty, value);
+	}
+
+	/// <summary>
+	/// Gets or sets the background of the primary action's button. <see langword="null"/> (default) keeps the OS default.
+	/// Only platforms that draw a coloured button honour it: Windows and iOS/Mac Catalyst 26+ (where it tints the
+	/// button). Older iOS and Android show the action as plain text. Hover and pressed states follow the colour like
+	/// the platform's own coloured buttons.
+	/// </summary>
+	public Color? PrimaryActionBackgroundColor
+	{
+		get => (Color?)GetValue(PrimaryActionBackgroundColorProperty);
+		set => SetValue(PrimaryActionBackgroundColorProperty, value);
+	}
+
+	/// <summary>
+	/// Gets or sets the text colour of the primary action. <see langword="null"/> (default) keeps the OS default.
+	/// Applies on iOS, Mac Catalyst and Windows; Android keeps its toolbar text colour. Pressed and disabled states
+	/// fade it like the platform does.
+	/// </summary>
+	public Color? PrimaryActionTextColor
+	{
+		get => (Color?)GetValue(PrimaryActionTextColorProperty);
+		set => SetValue(PrimaryActionTextColorProperty, value);
 	}
 
 	/// <summary>Gets or sets the text of the native cancel action (leading). No text, no button.</summary>

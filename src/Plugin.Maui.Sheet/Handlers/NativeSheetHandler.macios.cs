@@ -374,14 +374,35 @@ public partial class NativeSheetHandler
 		// RightBarButtonItems run from the trailing edge inwards.
 		var trailing = new List<UIBarButtonItem>();
 		if (!string.IsNullOrEmpty(header.PrimaryActionText))
-			trailing.Add(new UIBarButtonItem(header.PrimaryActionText, UIBarButtonItemStyle.Done, (_, _) => VirtualView?.SendPrimaryAction())
-			{
-				Enabled = header.IsPrimaryActionEnabled,
-			});
+			trailing.Add(PrimaryButton(header));
 		if (header.OverflowItems.Count > 0)
 			trailing.Add(OverflowButton(header.OverflowItems));
 		trailing.AddRange(header.Items.Select(BarButton));
 		item.RightBarButtonItems = [.. trailing];
+	}
+
+	UIBarButtonItem PrimaryButton(SheetHeader header)
+	{
+		var button = new UIBarButtonItem(header.PrimaryActionText, UIBarButtonItemStyle.Done, (_, _) => VirtualView?.SendPrimaryAction())
+		{
+			Enabled = header.IsPrimaryActionEnabled,
+		};
+		// Only the iOS 26 glass style draws a button around a Done item, tinted with TintColor, and reacts to touch and
+		// to being disabled on its own. Before, TintColor colours the title, so the background is left alone there.
+		var glass = OperatingSystem.IsIOSVersionAtLeast(26) || OperatingSystem.IsMacCatalystVersionAtLeast(26);
+		if (glass && header.PrimaryActionBackgroundColor?.ToPlatform() is { } background)
+			button.TintColor = background;
+		if (header.PrimaryActionTextColor?.ToPlatform() is { } text)
+		{
+			// Title attributes replace the Done style's own per-state look: keep the bold font and fade the title the way
+			// UIKit fades a tinted title (pressed to 20%, disabled to 30%), unless the glass already shows the press.
+			var font = UIFont.GetPreferredFontForTextStyle(UIFontTextStyle.Headline);
+			UIStringAttributes Title(float alpha) => new() { ForegroundColor = text.ColorWithAlpha(alpha), Font = font };
+			button.SetTitleTextAttributes(Title(1), UIControlState.Normal);
+			button.SetTitleTextAttributes(Title(glass ? 1 : 0.2f), UIControlState.Highlighted);
+			button.SetTitleTextAttributes(Title(0.3f), UIControlState.Disabled);
+		}
+		return button;
 	}
 
 	UIBarButtonItem BarButton(ToolbarItem toolbarItem)

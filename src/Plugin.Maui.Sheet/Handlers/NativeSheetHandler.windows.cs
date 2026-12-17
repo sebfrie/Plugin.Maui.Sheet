@@ -25,6 +25,7 @@ public partial class NativeSheetHandler
 	UIC.Button? closeButton;
 	UIC.Button? secondaryButton;
 	UIC.Button? primaryButton;
+	(Color? Background, Color? Text) primaryColors;
 	UIC.StackPanel? trailing;
 	UIC.Grid? contentHost;
 	UI.XamlRoot? xamlRoot;
@@ -63,11 +64,10 @@ public partial class NativeSheetHandler
 		closeButton = new UIC.Button { Content = new UIC.FontIcon { Glyph = "\uE711", FontSize = 12 } };
 		UI.Automation.AutomationProperties.SetName(closeButton, "Close");
 		secondaryButton = new UIC.Button();
-		primaryButton = new UIC.Button { Style = ThemeResource<UI.Style>("AccentButtonStyle") };
+		primaryButton = CreatePrimaryButton(null, null);
 		backButton.Click += OnBackClick;
 		closeButton.Click += OnCloseClick;
 		secondaryButton.Click += OnSecondaryClick;
-		primaryButton.Click += OnPrimaryClick;
 
 		var leading = new UIC.StackPanel { Orientation = UIC.Orientation.Horizontal, Spacing = 8, Children = { backButton, closeButton, secondaryButton } };
 		var title = new UIC.StackPanel { VerticalAlignment = UI.VerticalAlignment.Center, Children = { titleText, subtitleText } };
@@ -224,6 +224,7 @@ public partial class NativeSheetHandler
 		closeButton = null;
 		secondaryButton = null;
 		primaryButton = null;
+		primaryColors = default;
 		trailing = null;
 		contentHost = null;
 		xamlRoot = null;
@@ -338,12 +339,48 @@ public partial class NativeSheetHandler
 			trailing.Children.Add(OverflowButton(model.OverflowItems));
 		if (!string.IsNullOrEmpty(model.PrimaryActionText))
 		{
+			var colors = (Background: model.PrimaryActionBackgroundColor, Text: model.PrimaryActionTextColor);
+			if (primaryColors != colors)
+			{
+				primaryButton!.Click -= OnPrimaryClick;
+				primaryButton = CreatePrimaryButton(colors.Background, colors.Text);
+				primaryColors = colors;
+			}
 			primaryButton!.Content = model.PrimaryActionText;
 			primaryButton.IsEnabled = model.IsPrimaryActionEnabled;
 			trailing.Children.Add(primaryButton);
 		}
 		header.Visibility = model.IsEmpty ? UI.Visibility.Collapsed : UI.Visibility.Visible;
 	}
+
+	// The accent button reads its colours from per-state resources, so a plain Background/Foreground would be
+	// replaced on hover and press. They are overridden the way WinUI derives its own from the accent colour: the fill
+	// at 90% (hover) and 80% (pressed), the text at the alpha the theme gives its white text in that state. Disabled
+	// keeps the system's neutral fill. Resources are resolved when the button loads: a new one is made when the colours change.
+	UIC.Button CreatePrimaryButton(Color? background, Color? text)
+	{
+		var button = new UIC.Button { Style = ThemeResource<UI.Style>("AccentButtonStyle") };
+		if (background is not null)
+		{
+			button.Resources["AccentButtonBackground"] = background.ToPlatform();
+			button.Resources["AccentButtonBackgroundPointerOver"] = Scale(background, 0.9f);
+			button.Resources["AccentButtonBackgroundPressed"] = Scale(background, 0.8f);
+		}
+		if (text is not null)
+		{
+			button.Resources["AccentButtonForeground"] = text.ToPlatform();
+			button.Resources["AccentButtonForegroundPointerOver"] = text.ToPlatform();
+			button.Resources["AccentButtonForegroundPressed"] = Scale(text, ThemeAlpha("TextOnAccentFillColorSecondaryBrush", 0.7f));
+			button.Resources["AccentButtonForegroundDisabled"] = Scale(text, ThemeAlpha("TextOnAccentFillColorDisabledBrush", 1));
+		}
+		button.Click += OnPrimaryClick;
+		return button;
+	}
+
+	static UI.Media.Brush Scale(Color color, float factor) => color.WithAlpha(color.Alpha * factor).ToPlatform();
+
+	static float ThemeAlpha(string brushKey, float fallback) =>
+		ThemeResource<UI.Media.SolidColorBrush>(brushKey) is { } brush ? brush.Color.A / 255f : fallback;
 
 	UIC.Button ToolbarButton(ToolbarItem item)
 	{
